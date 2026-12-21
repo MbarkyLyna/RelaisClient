@@ -1,0 +1,19 @@
+services:
+  rails:
+    environment: [SAFE_FETCH_ALLOW_PRIVATE_NETWORK=true]
+  sidekiq:
+    environment: [SAFE_FETCH_ALLOW_PRIVATE_NETWORK=true]
+  postgres:
+    environment: ["POSTGRES_PASSWORD=${POSTGRES_PASSWORD}"]
+  ollama:
+    image: ollama/ollama
+    volumes: [ollama:/root/.ollama]
+  agent:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/chatwoot
+      OLLAMA_URL: http://ollama:11434
+    depends_on: [postgres, ollama]
+volumes:
+  ollama:
